@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, ActivityIndicator } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  ActivityIndicator,
+  TouchableOpacity,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -7,6 +13,10 @@ import { MapPin, Calendar, Home, Dog, ArrowLeft } from "lucide-react-native";
 import { useSQLiteContext } from "expo-sqlite";
 
 import type { Listing, ListingType } from "@/lib/listingSchema";
+
+type ListingWithOwner = Listing & {
+  owner_name?: string | null;
+};
 
 function getTypeLabel(type: ListingType) {
   if (type === "pet") return "Pet sitting";
@@ -26,11 +36,15 @@ export default function ListingDetailScreen() {
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const [listing, setListing] = useState<Listing | null>(null);
+  const [listing, setListing] = useState<ListingWithOwner | null>(null);
   const [loaded, setLoaded] = useState(false);
 
+  const [sitterId, setSitterId] = useState<number | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+
   useEffect(() => {
-    const loadListing = async () => {
+    const loadData = async () => {
       try {
         const listingId = Number(id);
         if (!listingId || Number.isNaN(listingId)) {
@@ -39,22 +53,82 @@ export default function ListingDetailScreen() {
           return;
         }
 
-        const row = await db.getFirstAsync<Listing>(
-          "SELECT * FROM listings WHERE id = ?",
+        // 1) Load listing + owner name
+        const row = await db.getFirstAsync<ListingWithOwner>(
+          `
+          SELECT 
+            l.*,
+            u.name AS owner_name
+          FROM listings l
+          LEFT JOIN users u ON u.id = l.owner_id
+          WHERE l.id = ?
+          `,
           listingId
         );
-
         setListing(row ?? null);
+
+        // 2) Load sitter user (single local sitter)
+        const sitterRow = await db.getFirstAsync<{ id: number }>(
+          "SELECT id FROM users WHERE role = 'sitter' LIMIT 1"
+        );
+        const resolvedSitterId = sitterRow?.id ?? null;
+        setSitterId(resolvedSitterId);
+
+        // 3) Check if this listing is already saved by this sitter
+        if (resolvedSitterId && row) {
+          const interestRow = await db.getFirstAsync<{ id: number }>(
+            "SELECT id FROM interests WHERE listing_id = ? AND sitter_id = ? LIMIT 1",
+            listingId,
+            resolvedSitterId
+          );
+          setIsSaved(!!interestRow);
+        }
       } catch (err) {
-        console.error("Failed to load listing by id:", err);
+        console.error("Failed to load listing or interest state:", err);
         setListing(null);
       } finally {
         setLoaded(true);
       }
     };
 
-    loadListing();
+    loadData();
   }, [db, id]);
+
+  const handleToggleSave = async () => {
+    if (!listing || !sitterId || saving) return;
+
+    try {
+      setSaving(true);
+
+      if (!isSaved) {
+        // Save (insert interest)
+        await db.runAsync(
+          `
+          INSERT OR IGNORE INTO interests (listing_id, sitter_id, status, created_at)
+          VALUES (?, ?, 'saved', datetime('now'))
+          `,
+          listing.id,
+          sitterId
+        );
+        setIsSaved(true);
+      } else {
+        // Unsave (remove interest)
+        await db.runAsync(
+          `
+          DELETE FROM interests 
+          WHERE listing_id = ? AND sitter_id = ?
+          `,
+          listing.id,
+          sitterId
+        );
+        setIsSaved(false);
+      }
+    } catch (err) {
+      console.error("Failed to toggle saved state for listing:", err);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   // Loading state
   if (!loaded) {
@@ -111,6 +185,19 @@ export default function ListingDetailScreen() {
       </View>
     );
   }
+
+  const ownerName = listing.owner_name ?? "Homeowner";
+  const createdAt = listing.created_at;
+  const updatedAt = listing.updated_at;
+
+  const buttonBg = isSaved ? "#D1FAE5" : "#6366F1";
+  const buttonBorderColor = isSaved ? "#34D399" : "transparent";
+  const buttonTextColor = isSaved ? "#065F46" : "#FFFFFF";
+  const buttonLabel = saving
+    ? "Updating..."
+    : isSaved
+    ? "Remove from saved"
+    : "Save this listing";
 
   return (
     <View
@@ -251,6 +338,54 @@ export default function ListingDetailScreen() {
             }}
           >
             {listing.description}
+          </Text>
+        </View>
+
+        {/* Meta: owner + timestamps */}
+        <View
+          style={{
+            marginTop: 16,
+            backgroundColor: "#FFFFFF",
+            borderRadius: 20,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: "#E5E7EB",
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 14,
+              color: "#6B7280",
+              marginBottom: 4,
+            }}
+          >
+            Posted by:{" "}
+            <Text style={{ color: "#111827", fontWeight: "600" }}>
+              {ownerName}
+            </Text>
+          </Text>
+          <Text
+            style={{
+              fontSize: 13,
+              color: "#6B7280",
+              marginBottom: 2,
+            }}
+          >
+            Created at:{" "}
+            <Text style={{ color: "#111827" }}>
+              {createdAt ?? "Unknown"}
+            </Text>
+          </Text>
+          <Text
+            style={{
+              fontSize: 13,
+              color: "#6B7280",
+            }}
+          >
+            Last updated:{" "}
+            <Text style={{ color: "#111827" }}>
+              {updatedAt ?? "Unknown"}
+            </Text>
           </Text>
         </View>
 
