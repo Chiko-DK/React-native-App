@@ -1,5 +1,5 @@
 // app/sitter/(tabs)/account.tsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -16,17 +16,55 @@ import {
   PawPrint,
   ChevronDown,
   ArrowRight,
+  Star,
+  LogOut,
 } from "lucide-react-native";
+import { useSQLiteContext } from "expo-sqlite";
+
+type DbUser = {
+  id: number;
+  name: string;
+  role: "owner" | "sitter";
+};
 
 export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const db = useSQLiteContext();
+
   const [roleMenuOpen, setRoleMenuOpen] = useState(false);
+  const [user, setUser] = useState<DbUser | null>(null);
+
+  // Load the sitter user from the DB (role = 'sitter')
+  useEffect(() => {
+    const loadUser = async () => {
+      try {
+        const row = await db.getFirstAsync<DbUser>(
+          "SELECT id, name, role FROM users WHERE role = 'sitter' LIMIT 1"
+        );
+        if (row) {
+          setUser(row);
+        }
+      } catch (err) {
+        console.error("Failed to load sitter user for account screen:", err);
+      }
+    };
+
+    loadUser();
+  }, [db]);
 
   const handleNeedSitter = () => {
-    // Navigate to the owner flow (make sure you have app/owner/index.tsx)
+    // Just navigate to owner flow; sitter stays sitter in the DB
+    setRoleMenuOpen(false);
     router.push("/owner");
   };
+
+  const handleLogout = () => {
+    // For this assignment, "logout" just sends user back to the welcome page
+    router.push("/");
+  };
+
+  const displayName = user?.name ?? "Sitter Name";
 
   return (
     <View
@@ -146,7 +184,7 @@ export default function AccountScreen() {
                   color: "#111827",
                 }}
               >
-                Sitter Name
+                {displayName}
               </Text>
               <Text style={{ fontSize: 13, color: "#6B7280" }}>
                 Trusted pet & house sitter
@@ -154,23 +192,68 @@ export default function AccountScreen() {
             </View>
           </View>
 
-          <View style={{ marginTop: 8 }}>
+          {/* Reviews / rating */}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              marginTop: 8,
+              gap: 6,
+            }}
+          >
+            {/* Static 4.8 / 5.0 for now */}
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Star
+                key={index}
+                size={16}
+                color={index < 4 ? "#F59E0B" : "#D1D5DB"}
+                fill={index < 4 ? "#F59E0B" : "none"}
+              />
+            ))}
+            <Text
+              style={{
+                fontSize: 13,
+                color: "#6B7280",
+                marginLeft: 4,
+              }}
+            >
+              4.8 · 23 reviews
+            </Text>
+          </View>
+
+          <View style={{ marginTop: 12 }}>
             <View
-              style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                marginTop: 8,
+              }}
             >
               <Mail size={16} color="#6B7280" />
               <Text
-                style={{ fontSize: 13, color: "#6B7280", marginLeft: 6 }}
+                style={{
+                  fontSize: 13,
+                  color: "#6B7280",
+                  marginLeft: 6,
+                }}
               >
                 sitter@example.com
               </Text>
             </View>
             <View
-              style={{ flexDirection: "row", alignItems: "center", marginTop: 8 }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                marginTop: 8,
+              }}
             >
               <MapPin size={16} color="#6B7280" />
               <Text
-                style={{ fontSize: 13, color: "#6B7280", marginLeft: 6 }}
+                style={{
+                  fontSize: 13,
+                  color: "#6B7280",
+                  marginLeft: 6,
+                }}
               >
                 Cape Town, South Africa
               </Text>
@@ -186,6 +269,7 @@ export default function AccountScreen() {
             padding: 20,
             borderWidth: 1,
             borderColor: "#E5E7EB",
+            marginBottom: 20,
           }}
         >
           <Text
@@ -229,6 +313,34 @@ export default function AccountScreen() {
             </Text>
           </View>
         </View>
+
+        {/* Logout button */}
+        <TouchableOpacity
+          activeOpacity={0.8}
+          onPress={handleLogout}
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            paddingVertical: 12,
+            borderRadius: 999,
+            backgroundColor: "#FEE2E2",
+            borderWidth: 1,
+            borderColor: "#FCA5A5",
+          }}
+        >
+          <LogOut size={18} color="#B91C1C" />
+          <Text
+            style={{
+              marginLeft: 8,
+              fontSize: 14,
+              fontWeight: "600",
+              color: "#B91C1C",
+            }}
+          >
+            Log out
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
