@@ -1,4 +1,3 @@
-// app/owner/(tabs)/index.tsx
 import React, { JSX, useCallback, useState } from "react";
 import {
   View,
@@ -61,7 +60,7 @@ export default function OwnerHome() {
 
   const [listings, setListings] = useState<Listing[]>([]);
 
-  // 🔁 Fetch whenever this screen gains focus
+  // Fetch whenever this screen gains focus
   useFocusEffect(
     useCallback(() => {
       let isActive = true;

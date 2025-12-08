@@ -14,10 +14,9 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
   let currentDbVersion = row?.user_version ?? 0;
 
   if (currentDbVersion >= DATABASE_VERSION) {
-    return; // nothing to do
+    return;
   }
 
-  // Enable WAL mode & foreign keys for better reliability
   await db.execAsync(`
     PRAGMA journal_mode = WAL;
     PRAGMA foreign_keys = ON;

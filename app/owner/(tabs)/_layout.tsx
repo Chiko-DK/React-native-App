@@ -1,4 +1,3 @@
-// app/sitter/(tabs)/_layout.tsx
 import React from "react";
 import { Tabs } from "expo-router";
 import { House, List, User } from "lucide-react-native";

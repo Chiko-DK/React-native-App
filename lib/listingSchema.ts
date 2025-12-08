@@ -94,7 +94,6 @@ export async function updateListing(
   id: number,
   changes: Partial<Omit<CreateListingInput, "ownerId">>
 ) {
-  // Simple update helper; we’ll wire this into your EditListing screen later.
   const fields: string[] = [];
   const values: any[] = [];
 
@@ -121,7 +120,6 @@ export async function updateListing(
 
   if (!fields.length) return;
 
-  // updated_at
   fields.push("updated_at = datetime('now')");
 
   values.push(id);

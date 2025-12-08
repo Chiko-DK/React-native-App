@@ -5,7 +5,6 @@ export async function toggleInterest(
   listingId: number,
   sitterId: number
 ) {
-  // Try to delete first; if nothing was deleted, insert
   const res = await db.runAsync(
     `DELETE FROM interests WHERE listing_id = ? AND sitter_id = ?`,
     listingId,
@@ -28,7 +27,7 @@ export async function getSavedListingsForSitter(
   db: SQLiteDatabase,
   sitterId: number
 ) {
-  // Join to get listing details
+
   return db.getAllAsync(
     `
       SELECT l.*

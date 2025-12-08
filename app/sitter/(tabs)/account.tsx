@@ -1,4 +1,3 @@
-// app/sitter/(tabs)/account.tsx
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -54,7 +53,6 @@ export default function AccountScreen() {
   }, [db]);
 
   const handleNeedSitter = () => {
-    // Just navigate to owner flow; sitter stays sitter in the DB
     setRoleMenuOpen(false);
     router.push("/owner");
   };

@@ -1,4 +1,3 @@
-// app/sitter/(tabs)/list.tsx
 import React, { useEffect, useState } from "react";
 import { View, Text, FlatList, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

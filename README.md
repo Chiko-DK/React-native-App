@@ -59,6 +59,6 @@ This project uses local SQLite only, so:
 - Works fully offline
 
 ## 👤 Author
-Joseph Chiko Kasongo
-GitHub: [ChikoDK](https://github.com/Chiko-DK)
-Email: **cdamberd@gmail.com**
+- Name: Joseph Chiko Kasongo
+- GitHub: [ChikoDK](https://github.com/Chiko-DK)
+- Email: **cdamberd@gmail.com**

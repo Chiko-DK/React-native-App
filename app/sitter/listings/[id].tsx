@@ -1,4 +1,3 @@
-// app/sitter/listings/[id].tsx  ← make sure the folder name matches your _layout ("listings/[id]")
 import React, { useEffect, useState } from "react";
 import { View, Text, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

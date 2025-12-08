@@ -1,4 +1,3 @@
-// app/owner/(tabs)/account.tsx
 import React, { useEffect, useState } from "react";
 import {
   View,
