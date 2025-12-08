@@ -1,8 +1,11 @@
-# Welcome to your Expo app 👋
+# Welcome to SitBoard - Pet & House Sitting Board App 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+SitBoard is a lightweight mobile application built with Expo (managed workflow) that enables two primary roles:
+- **Homeowners (Owners)** who need pet or house sitting services.
+- **Sitters** who browse opportunities using a swipe interface or list view.
+The app uses **local persistence with Expo SQLite**, includes clean navigation using Expo Router, and provides a simple but structured UI that clearly distinguishes roles and flows.
 
-## Get started
+## 🚀 Getting Started
 
 1. Install dependencies
 
@@ -18,33 +21,44 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
 
 In the output, you'll find options to open the app in a
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
 - [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## 🧱 Data Persistence (SQLite)
 
-## Get a fresh project
+This project uses Expo SQLite for Local Persistence.
 
-When you're ready, run:
+### Features:
+- Automatic database creation on first run
+- Migration + seed data
+- - 1 owner user
+- - 1 sitter user
+- - Demo listings
+- Repository layer for clean database access
+- Timestamps (created_at, updated_at)
+- interest table for sitter saved listings
+Database lives inside the app as sitboard.db
 
-```bash
-npm run reset-project
-```
+## 🏗️ Architecture & Diagrams
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Located in **/diagrams**:
+- ERD: **SitboardERD.png**
+- Architecture Diagram: **sequenceDiagram.png**
 
-## Learn more
+They illustrate:
+- Entities & relationships
+- Flow of data through Screens → Repository Layer → SQLite
+- Navigation and component structure
 
-To learn more about developing your project with Expo, look at the following resources:
+## ⚙️ Remote DB Setup
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Not applicable.
+This project uses local SQLite only, so:
+- No keys required
+- No external configuration
+- Works fully offline
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## 👤 Author
+Joseph Chiko Kasongo
+GitHub: [ChikoDK](https://github.com/Chiko-DK)
+Email: **cdamberd@gmail.com**
