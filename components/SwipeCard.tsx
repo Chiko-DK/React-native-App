@@ -14,19 +14,10 @@ import {
   GestureDetector,
 } from "react-native-gesture-handler";
 
+import type { Listing, ListingType } from "@/lib/listingSchema";
+
 const { width: screenWidth } = Dimensions.get("window");
 const SWIPE_THRESHOLD = screenWidth * 0.3;
-
-type ListingType = "pet" | "house" | "both";
-
-export type Listing = {
-  id: number;
-  type: ListingType;
-  location: string;
-  start_date: string;
-  end_date: string;
-  description?: string;
-};
 
 type SwipeCardProps = {
   listing: Listing;
@@ -44,7 +35,6 @@ export default function SwipeCard({
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
 
-  // 🔥 NEW GESTURE API
   const panGesture = Gesture.Pan()
     .onBegin(() => {})
     .onUpdate((event) => {
@@ -207,12 +197,24 @@ export default function SwipeCard({
               }}
             >
               {getTypeIcon(listing.type)}
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#374151" }}>
+              <Text
+                style={{
+                  fontSize: 14,
+                  fontWeight: "700",
+                  color: "#374151",
+                }}
+              >
                 {getTypeLabel(listing.type)}
               </Text>
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 20 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                marginTop: 20,
+              }}
+            >
               <MapPin size={24} color="#6B7280" />
               <Text
                 style={{
@@ -226,9 +228,21 @@ export default function SwipeCard({
               </Text>
             </View>
 
-            <View style={{ flexDirection: "row", alignItems: "center", marginTop: 16 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                marginTop: 16,
+              }}
+            >
               <Calendar size={20} color="#6B7280" />
-              <Text style={{ fontSize: 16, color: "#6B7280", marginLeft: 8 }}>
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: "#6B7280",
+                  marginLeft: 8,
+                }}
+              >
                 {new Date(listing.start_date).toLocaleDateString()} -{" "}
                 {new Date(listing.end_date).toLocaleDateString()}
               </Text>
@@ -255,7 +269,13 @@ export default function SwipeCard({
               borderTopColor: "#E5E7EB",
             }}
           >
-            <Text style={{ fontSize: 14, color: "#9CA3AF", textAlign: "center" }}>
+            <Text
+              style={{
+                fontSize: 14,
+                color: "#9CA3AF",
+                textAlign: "center",
+              }}
+            >
               Swipe left to pass • Swipe right to save
             </Text>
           </View>

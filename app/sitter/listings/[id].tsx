@@ -1,97 +1,13 @@
-// app/listing/[id].tsx
-import React from "react";
-import { View, Text, ScrollView } from "react-native";
+// app/sitter/listings/[id].tsx  ← make sure the folder name matches your _layout ("listings/[id]")
+import React, { useEffect, useState } from "react";
+import { View, Text, ScrollView, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { MapPin, Calendar, Home, Dog, ArrowLeft } from "lucide-react-native";
+import { useSQLiteContext } from "expo-sqlite";
 
-type ListingType = "pet" | "house" | "both";
-
-type Listing = {
-  id: number;
-  type: ListingType;
-  location: string;
-  start_date: string;
-  end_date: string;
-  description: string;
-};
-
-// 🔁 Same mock data as other screens for now
-const MOCK_LISTINGS: Listing[] = [
-  {
-    id: 1,
-    type: "pet",
-    location: "Downtown Seattle",
-    start_date: "2025-12-15",
-    end_date: "2025-12-22",
-    description:
-      "Need someone to watch my golden retriever Max while I'm on vacation. He's very friendly and loves walks in the park!",
-  },
-  {
-    id: 2,
-    type: "house",
-    location: "Brooklyn, NY",
-    start_date: "2026-01-10",
-    end_date: "2026-01-24",
-    description:
-      "Going on a 2-week trip. Need someone to water plants, collect mail, and keep the house lived-in.",
-  },
-  {
-    id: 3,
-    type: "both",
-    location: "Austin, TX",
-    start_date: "2025-12-20",
-    end_date: "2025-12-28",
-    description:
-      "Looking for someone to watch our home and take care of our 2 cats during the holidays. They're independent but love attention.",
-  },
-  {
-    id: 4,
-    type: "pet",
-    location: "San Francisco",
-    start_date: "2026-01-05",
-    end_date: "2026-01-12",
-    description:
-      "Need a dog lover to watch Luna, my energetic husky. She needs daily runs and lots of playtime!",
-  },
-  {
-    id: 5,
-    type: "house",
-    location: "Portland, OR",
-    start_date: "2025-12-18",
-    end_date: "2025-12-30",
-    description:
-      "Modern apartment needs watching over the holidays. Simple duties: water plants and check mail.",
-  },
-  {
-    id: 6,
-    type: "both",
-    location: "Miami, FL",
-    start_date: "2026-02-01",
-    end_date: "2026-02-14",
-    description:
-      "Beach house sitting opportunity! Care for our friendly labrador Buddy and enjoy ocean views.",
-  },
-  {
-    id: 7,
-    type: "pet",
-    location: "Denver, CO",
-    start_date: "2025-12-25",
-    end_date: "2026-01-02",
-    description:
-      "Two playful cats need love and care over New Year's. Very low maintenance, just feeding and cuddles.",
-  },
-  {
-    id: 8,
-    type: "both",
-    location: "Los Angeles",
-    start_date: "2026-01-15",
-    end_date: "2026-01-30",
-    description:
-      "Need reliable sitter for our home and rescue dog Charlie. He's shy but sweet once he warms up to you.",
-  },
-];
+import type { Listing, ListingType } from "@/lib/listingSchema";
 
 function getTypeLabel(type: ListingType) {
   if (type === "pet") return "Pet sitting";
@@ -108,11 +24,66 @@ function getTypeIcon(type: ListingType) {
 export default function ListingDetailScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const listingId = Number(id);
-  const listing = MOCK_LISTINGS.find((l) => l.id === listingId);
+  const [listing, setListing] = useState<Listing | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
+  useEffect(() => {
+    const loadListing = async () => {
+      try {
+        const listingId = Number(id);
+        if (!listingId || Number.isNaN(listingId)) {
+          setListing(null);
+          setLoaded(true);
+          return;
+        }
+
+        const row = await db.getFirstAsync<Listing>(
+          "SELECT * FROM listings WHERE id = ?",
+          listingId
+        );
+
+        setListing(row ?? null);
+      } catch (err) {
+        console.error("Failed to load listing by id:", err);
+        setListing(null);
+      } finally {
+        setLoaded(true);
+      }
+    };
+
+    loadListing();
+  }, [db, id]);
+
+  // Loading state
+  if (!loaded) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          paddingTop: insets.top,
+          backgroundColor: "#F9FAFB",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <ActivityIndicator />
+        <Text
+          style={{
+            marginTop: 8,
+            fontSize: 14,
+            color: "#6B7280",
+          }}
+        >
+          Loading listing…
+        </Text>
+      </View>
+    );
+  }
+
+  // Not found state
   if (!listing) {
     return (
       <View
@@ -124,6 +95,7 @@ export default function ListingDetailScreen() {
           alignItems: "center",
         }}
       >
+        <StatusBar style="dark" />
         <Text
           style={{
             fontSize: 18,
@@ -231,7 +203,11 @@ export default function ListingDetailScreen() {
 
           {/* Location */}
           <View
-            style={{ flexDirection: "row", alignItems: "center", marginBottom: 8 }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              marginBottom: 8,
+            }}
           >
             <MapPin size={20} color="#6B7280" />
             <Text
@@ -248,7 +224,11 @@ export default function ListingDetailScreen() {
 
           {/* Dates */}
           <View
-            style={{ flexDirection: "row", alignItems: "center", marginBottom: 16 }}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              marginBottom: 16,
+            }}
           >
             <Calendar size={18} color="#6B7280" />
             <Text
@@ -275,7 +255,7 @@ export default function ListingDetailScreen() {
           </Text>
         </View>
 
-        {/* Placeholder for extra details you might add later */}
+        {/* Extra details */}
         <View
           style={{
             marginTop: 16,
@@ -296,7 +276,13 @@ export default function ListingDetailScreen() {
           >
             Responsibilities
           </Text>
-          <Text style={{ fontSize: 14, color: "#4B5563", lineHeight: 20 }}>
+          <Text
+            style={{
+              fontSize: 14,
+              color: "#4B5563",
+              lineHeight: 20,
+            }}
+          >
             • Feed and care for pets as instructed{"\n"}
             • Keep the home tidy and secure{"\n"}
             • Water plants and collect mail as needed
